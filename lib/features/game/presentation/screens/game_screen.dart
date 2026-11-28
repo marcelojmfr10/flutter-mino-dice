@@ -32,10 +32,18 @@ class GameScreen extends ConsumerWidget {
 
         Future<void> submit() async {
           final repo = ref.read(gameRepositoryProvider);
+          final messenger = ScaffoldMessenger.of(context);
           if (enteringResults) {
             await repo.saveResults(gameId, round, draft);
           } else {
             await repo.saveBets(gameId, round, draft);
+            messenger
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                const SnackBar(
+                  content: Text('Apuestas guardadas. Ahora ingresa los resultados.'),
+                ),
+              );
           }
         }
 
@@ -45,6 +53,8 @@ class GameScreen extends ConsumerWidget {
             title: Text('Ronda $round de ${game.totalRounds}'),
           ),
           body: ListView(
+            // Nueva key al cambiar de fase: reinicia el scroll al inicio.
+            key: ValueKey('$round-$enteringResults'),
             padding: const EdgeInsets.all(16),
             children: [
               Text(
