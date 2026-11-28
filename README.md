@@ -9,7 +9,11 @@ El objetivo es crear una app de flutter que sirva para llevar el control de las 
    - 5 jugadores se juegan 7 rondas
    - 6 jugadores se juegan 6 rondas
 
-2. Puntuación
+2. Apuestas
+   - El número de ronda define la cantidad de apuestas que cada jugador puede hacer, y la apuesta puede ser de 0 al número de ronda
+     - Ejemplo (ronda 4): puede apostar 0, 1, 2, 3 o 4
+
+3. Puntuación
    - si la apuesta fue 0 y cumplió el punteo será 10 puntos por la ronda actual
      - Ejemplo (ronda 5): apuesta 0 y al finalizar el turno fue 0, puntaje: 10x5 = 50 puntos
    - si la apuesta fue 0 y no cumplió el punteo será -10 puntos por la ronda actual
