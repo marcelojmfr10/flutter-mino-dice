@@ -39,7 +39,14 @@ class GameLocalDatasource {
 
   Stream<GameBundle?> watchGame(int id) {
     final gameQ = _db.select(_db.games)..where((g) => g.id.equals(id));
-    return gameQ.watchSingleOrNull().asyncMap((game) async {
+    // Reemite al cambiar games, players o entries (guardar apuestas solo
+    // escribe en roundEntries).
+    final trigger = _db.customSelect(
+      'SELECT 1',
+      readsFrom: {_db.games, _db.playersTable, _db.roundEntries},
+    ).watch();
+    return trigger.asyncMap((_) async {
+      final game = await gameQ.getSingleOrNull();
       if (game == null) return null;
       return _bundle(game);
     }).asBroadcastStream();
