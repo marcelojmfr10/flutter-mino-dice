@@ -33,14 +33,11 @@ class GameScreen extends ConsumerWidget {
         Future<void> submit() async {
           final repo = ref.read(gameRepositoryProvider);
           final messenger = ScaffoldMessenger.of(context);
-          final router = GoRouter.of(context);
           if (enteringResults) {
+            // El stream refresca: siguiente ronda o resumen si terminó.
             await repo.saveResults(gameId, round, draft);
-            // Vuelve a apuestas para la siguiente ronda (o al resumen si terminó).
-            router.go('/game/$gameId');
           } else {
             await repo.saveBets(gameId, round, draft);
-            router.go('/game/$gameId/results');
             messenger
               ..hideCurrentSnackBar()
               ..showSnackBar(

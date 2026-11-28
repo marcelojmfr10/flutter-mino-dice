@@ -16,11 +16,6 @@ final router = GoRouter(
       builder: (_, s) => GameScreen(gameId: int.parse(s.pathParameters['id']!)),
       routes: [
         GoRoute(
-          path: 'results',
-          builder: (_, s) =>
-              GameScreen(gameId: int.parse(s.pathParameters['id']!)),
-        ),
-        GoRoute(
           path: 'summary',
           builder: (_, s) =>
               GameSummaryScreen(gameId: int.parse(s.pathParameters['id']!)),

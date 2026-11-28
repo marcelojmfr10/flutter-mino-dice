@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_mino_dice/core/database/app_database.dart';
 import 'package:flutter_mino_dice/features/game/data/datasources/game_local_datasource.dart';
 import 'package:flutter_mino_dice/features/game/data/repositories/game_repository_impl.dart';
+import 'package:flutter_mino_dice/features/game/domain/entities/game.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -37,6 +38,20 @@ void main() {
     expect(await repo.watchGames().first, isEmpty);
     expect(await db.select(db.roundEntries).get(), isEmpty);
     expect(await db.select(db.playersTable).get(), isEmpty);
+  });
+
+  test('watchGame reemite al guardar apuestas', () async {
+    final id = await repo.createGame(['A', 'B', 'C']);
+    final stream = repo.watchGame(id);
+    final first = (await stream.first)!;
+    final expectation = expectLater(
+      stream,
+      emitsThrough(
+        predicate<Game?>((g) => g != null && g.currentRoundHasBets),
+      ),
+    );
+    await repo.saveBets(id, 1, {for (final p in first.players) p.id: 0});
+    await expectation;
   });
 
   test('rechaza apuesta fuera de rango', () async {
