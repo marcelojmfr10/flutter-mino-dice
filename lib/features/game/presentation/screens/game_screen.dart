@@ -33,10 +33,14 @@ class GameScreen extends ConsumerWidget {
         Future<void> submit() async {
           final repo = ref.read(gameRepositoryProvider);
           final messenger = ScaffoldMessenger.of(context);
+          final router = GoRouter.of(context);
           if (enteringResults) {
             await repo.saveResults(gameId, round, draft);
+            // Vuelve a apuestas para la siguiente ronda (o al resumen si terminó).
+            router.go('/game/$gameId');
           } else {
             await repo.saveBets(gameId, round, draft);
+            router.go('/game/$gameId/results');
             messenger
               ..hideCurrentSnackBar()
               ..showSnackBar(
@@ -50,7 +54,13 @@ class GameScreen extends ConsumerWidget {
         return Scaffold(
           appBar: AppBar(
             leading: BackButton(onPressed: () => context.go('/')),
-            title: Text('Ronda $round de ${game.totalRounds}'),
+            title: Text(
+              'Ronda $round de ${game.totalRounds} · '
+              '${enteringResults ? 'Resultados' : 'Apuestas'}',
+            ),
+            backgroundColor: enteringResults
+                ? Theme.of(context).colorScheme.tertiaryContainer
+                : null,
           ),
           body: ListView(
             // Nueva key al cambiar de fase: reinicia el scroll al inicio.
