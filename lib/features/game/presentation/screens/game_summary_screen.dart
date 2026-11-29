@@ -67,7 +67,7 @@ class GameSummaryScreen extends ConsumerWidget {
           const Divider(height: 32),
           Text('Detalle por ronda', style: textTheme.titleMedium),
           const SizedBox(height: 8),
-          ScoreboardTable(game: game),
+          ScoreboardTable(game: game, showBets: true),
           const SizedBox(height: 24),
           if (!game.isFinished)
             FilledButton(
