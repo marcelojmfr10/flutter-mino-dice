@@ -20,13 +20,19 @@ class GameScreen extends ConsumerWidget {
       error: (e, _) => Scaffold(body: Center(child: Text('Error: $e'))),
       data: (game) {
         if (game == null) {
-          return const Scaffold(body: Center(child: Text('Partida no encontrada')));
+          return const Scaffold(
+            body: Center(child: Text('Partida no encontrada')),
+          );
         }
         if (game.isFinished) return GameSummaryScreen(gameId: gameId);
 
         final round = game.currentRound;
         final enteringResults = game.currentRoundHasBets;
-        final draftProvider = roundDraftProvider(gameId, round, enteringResults);
+        final draftProvider = roundDraftProvider(
+          gameId,
+          round,
+          enteringResults,
+        );
         final draft = ref.watch(draftProvider);
         final complete = game.players.every((p) => draft.containsKey(p.id));
 
@@ -42,7 +48,9 @@ class GameScreen extends ConsumerWidget {
               ..hideCurrentSnackBar()
               ..showSnackBar(
                 const SnackBar(
-                  content: Text('Apuestas guardadas. Ahora ingresa los resultados.'),
+                  content: Text(
+                    'Apuestas guardadas. Ahora ingresa los resultados.',
+                  ),
                 ),
               );
           }
