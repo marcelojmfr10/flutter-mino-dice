@@ -28,9 +28,7 @@ class CountSelector extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(
-                  child: Text(playerName, style: textTheme.titleMedium),
-                ),
+                Expanded(child: Text(playerName, style: textTheme.titleMedium)),
                 if (hint != null) Text(hint!, style: textTheme.bodySmall),
               ],
             ),

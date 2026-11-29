@@ -10,9 +10,8 @@ import '../../domain/rules/game_rules.dart';
 part 'game_providers.g.dart';
 
 @Riverpod(keepAlive: true)
-GameRepository gameRepository(Ref ref) => GameRepositoryImpl(
-  GameLocalDatasource(ref.watch(appDatabaseProvider)),
-);
+GameRepository gameRepository(Ref ref) =>
+    GameRepositoryImpl(GameLocalDatasource(ref.watch(appDatabaseProvider)));
 
 @riverpod
 Stream<Game?> game(Ref ref, int id) =>
@@ -48,9 +47,9 @@ class NewGameForm extends _$NewGameForm {
       state.every((n) => n.trim().isNotEmpty) &&
       state.map((n) => n.trim().toLowerCase()).toSet().length == state.length;
 
-  Future<int> create() => ref
-      .read(gameRepositoryProvider)
-      .createGame([for (final n in state) n.trim()]);
+  Future<int> create() => ref.read(gameRepositoryProvider).createGame([
+    for (final n in state) n.trim(),
+  ]);
 }
 
 /// Borrador de apuestas/resultados de la ronda actual (playerId → valor).
@@ -59,6 +58,5 @@ class RoundDraft extends _$RoundDraft {
   @override
   Map<int, int> build(int gameId, int round, bool results) => {};
 
-  void set(int playerId, int value) =>
-      state = {...state, playerId: value};
+  void set(int playerId, int value) => state = {...state, playerId: value};
 }
