@@ -45,3 +45,58 @@ El proyecto cuenta con una app de flutter vacía, necesito que sigas los siguien
 4. implementa datasources y repositorios
 5. una interfaz agradable y sencilla
 6. utiliza stateless widgets con riverpod
+
+<!-- docs:arquitectura -->
+
+---
+
+# Arquitectura del proyecto
+
+## Stack
+
+- Flutter
+- Dart SDK ^3.13.5
+- Riverpod 3.5.0
+- go_router 18.1.4
+- Drift 2.35.4
+
+## Arquitectura
+
+- Feature-first con capas limpias: `lib/features/<feature>/{data,domain,presentation}`.
+- Estado/DI con Riverpod 3 y codegen; pantallas sin estado (`ConsumerWidget`).
+- Lógica de puntuación y rondas en `features/game/domain/rules/game_rules.dart`.
+- Reglas del juego descritas en el README.
+
+### Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `lib/app/` | App, router (go_router), tema |
+| `lib/core/database/` | Base Drift (SQLite) y provider |
+| `lib/features/game/` | data / domain / presentation de la partida |
+| `lib/features/history/` | Home e historial |
+| `test/` | Reglas y repositorio |
+
+## Puesta en marcha
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run
+```
+
+## Scripts
+
+| Comando | Uso |
+|---|---|
+| `flutter pub get` | Instalar dependencias |
+| `flutter run` | Ejecutar |
+| `flutter analyze` | Lint |
+| `dart format .` | Formato |
+| `flutter test` | Tests |
+| `dart run build_runner build --delete-conflicting-outputs` | Generar código |
+| `flutter build apk` | Build Android |
+
+## Notas
+
+- Cambio de esquema Drift: subir `schemaVersion` + migración en `core/database/app_database.dart`.
