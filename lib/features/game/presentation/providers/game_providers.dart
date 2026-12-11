@@ -60,3 +60,15 @@ class RoundDraft extends _$RoundDraft {
 
   void set(int playerId, int value) => state = {...state, playerId: value};
 }
+
+/// Borrador de bonus por combinación de dados de la ronda (playerId → puntos).
+@riverpod
+class RoundBonus extends _$RoundBonus {
+  @override
+  Map<int, int> build(int gameId, int round) => {};
+
+  void set(int playerId, int value) =>
+      state = {...state, playerId: value < 0 ? 0 : value};
+
+  void clear(int playerId) => state = {...state}..remove(playerId);
+}

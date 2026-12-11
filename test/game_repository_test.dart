@@ -46,12 +46,80 @@ void main() {
     final first = (await stream.first)!;
     final expectation = expectLater(
       stream,
-      emitsThrough(
-        predicate<Game?>((g) => g != null && g.currentRoundHasBets),
-      ),
+      emitsThrough(predicate<Game?>((g) => g != null && g.currentRoundHasBets)),
     );
     await repo.saveBets(id, 1, {for (final p in first.players) p.id: 0});
     await expectation;
+  });
+
+  test('bonus por combinación suma al puntaje de la ronda', () async {
+    final id = await repo.createGame(['A', 'B', 'C']);
+    var game = (await repo.watchGame(id).first)!;
+    final ids = game.players.map((p) => p.id).toList();
+
+    await repo.saveBets(id, 1, {for (final p in ids) p: 1});
+    await repo.saveResults(
+      id,
+      1,
+      {ids[0]: 1, ids[1]: 0, ids[2]: 1},
+      bonuses: {ids[0]: 25},
+    );
+    game = (await repo.watchGame(id).first)!;
+
+    // A: 20 + 25, B: -10 sin bonus, C: 20 sin bonus.
+    expect(game.entry(ids[0], 1)!.bonus, 25);
+    expect(game.totalFor(ids[0]), 45);
+    expect(game.totalFor(ids[1]), -10);
+    expect(game.entry(ids[2], 1)!.bonus, 0);
+    expect(game.totalFor(ids[2]), 20);
+  });
+
+  test('rechaza bonus a quien no cumplió su apuesta', () async {
+    final id = await repo.createGame(['A', 'B', 'C']);
+    final game = (await repo.watchGame(id).first)!;
+    final ids = game.players.map((p) => p.id).toList();
+    await repo.saveBets(id, 1, {for (final p in ids) p: 1});
+    expect(
+      () => repo.saveResults(
+        id,
+        1,
+        {for (final p in ids) p: 0},
+        bonuses: {ids.first: 20},
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('rechaza bonus a quien apostó 0', () async {
+    final id = await repo.createGame(['A', 'B', 'C']);
+    final game = (await repo.watchGame(id).first)!;
+    final ids = game.players.map((p) => p.id).toList();
+    await repo.saveBets(id, 1, {for (final p in ids) p: 0});
+    expect(
+      () => repo.saveResults(
+        id,
+        1,
+        {for (final p in ids) p: 0},
+        bonuses: {ids.first: 20},
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('rechaza bonus inválido', () async {
+    final id = await repo.createGame(['A', 'B', 'C']);
+    final game = (await repo.watchGame(id).first)!;
+    final ids = game.players.map((p) => p.id).toList();
+    await repo.saveBets(id, 1, {for (final p in ids) p: 0});
+    expect(
+      () => repo.saveResults(
+        id,
+        1,
+        {for (final p in ids) p: 0},
+        bonuses: {ids.first: -5},
+      ),
+      throwsArgumentError,
+    );
   });
 
   test('rechaza apuesta fuera de rango', () async {

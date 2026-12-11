@@ -30,12 +30,14 @@ class RoundEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get gameId =>
       integer().references(Games, #id, onDelete: KeyAction.cascade)();
-  IntColumn get playerId => integer()
-      .references(PlayersTable, #id, onDelete: KeyAction.cascade)();
+  IntColumn get playerId =>
+      integer().references(PlayersTable, #id, onDelete: KeyAction.cascade)();
   IntColumn get round => integer()();
   IntColumn get bet => integer()();
   IntColumn get result => integer().nullable()();
   IntColumn get score => integer().nullable()();
+  // Puntos extra por combinación de dados (ya sumados en [score]).
+  IntColumn get bonus => integer().withDefault(const Constant(0))();
 
   @override
   List<Set<Column>> get uniqueKeys => [
@@ -49,10 +51,14 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'mino_dice'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.addColumn(roundEntries, roundEntries.bonus);
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

@@ -23,7 +23,7 @@ class ScoreboardTable extends StatelessWidget {
       child: DataTable(
         columnSpacing: 20,
         dataRowMinHeight: 48,
-        dataRowMaxHeight: showBets ? 64 : 48,
+        dataRowMaxHeight: showBets ? 80 : 64,
         columns: [
           const DataColumn(label: Text('Ronda')),
           for (final p in game.players)
@@ -41,6 +41,7 @@ class ScoreboardTable extends StatelessWidget {
                       total: game.totalFor(p.id, upTo: r),
                       bet: showBets ? game.entry(p.id, r)?.bet : null,
                       result: showBets ? game.entry(p.id, r)?.result : null,
+                      bonus: game.entry(p.id, r)?.bonus ?? 0,
                     ),
                   ),
               ],
@@ -72,11 +73,13 @@ class _ScoreCell extends StatelessWidget {
     required this.total,
     this.bet,
     this.result,
+    this.bonus = 0,
   });
   final int? score;
   final int total;
   final int? bet;
   final int? result;
+  final int bonus;
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +93,12 @@ class _ScoreCell extends StatelessWidget {
           Text(
             'Apostó $bet · Hizo ${result ?? '-'}',
             style: Theme.of(context).textTheme.bodySmall,
+          ),
+        if (bonus > 0)
+          Text(
+            'Bonus +$bonus',
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: scheme.tertiary),
           ),
         Text(
           s > 0 ? '+$s' : '$s',

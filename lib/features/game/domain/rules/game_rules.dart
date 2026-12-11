@@ -20,6 +20,13 @@ class GameRules {
   static bool isValidCount(int round, int value) =>
       value >= 0 && value <= round;
 
+  /// Bonus por combinación de dados: cantidad libre, no negativa.
+  static bool isValidBonus(int bonus) => bonus >= 0;
+
+  /// El bonus solo aplica si apostó más de 0 y cumplió la apuesta.
+  static bool canGetBonus({required int bet, required int result}) =>
+      bet > 0 && result == bet;
+
   static int score({
     required int round,
     required int bet,

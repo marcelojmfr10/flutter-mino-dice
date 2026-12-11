@@ -323,3 +323,111 @@ abstract class _$RoundDraft extends $Notifier<Map<int, int>> {
     );
   }
 }
+
+/// Borrador de bonus por combinación de dados de la ronda (playerId → puntos).
+
+@ProviderFor(RoundBonus)
+final roundBonusProvider = RoundBonusFamily._();
+
+/// Borrador de bonus por combinación de dados de la ronda (playerId → puntos).
+final class RoundBonusProvider
+    extends $NotifierProvider<RoundBonus, Map<int, int>> {
+  /// Borrador de bonus por combinación de dados de la ronda (playerId → puntos).
+  RoundBonusProvider._({
+    required RoundBonusFamily super.from,
+    required (int, int) super.argument,
+  }) : super(
+         retry: null,
+         name: r'roundBonusProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$roundBonusHash();
+
+  @override
+  String toString() {
+    return r'roundBonusProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  RoundBonus create() => RoundBonus();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Map<int, int> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Map<int, int>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RoundBonusProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$roundBonusHash() => r'd97ddcac45b734078fcb66bfc42465e588961c51';
+
+/// Borrador de bonus por combinación de dados de la ronda (playerId → puntos).
+
+final class RoundBonusFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          RoundBonus,
+          Map<int, int>,
+          Map<int, int>,
+          Map<int, int>,
+          (int, int)
+        > {
+  RoundBonusFamily._()
+    : super(
+        retry: null,
+        name: r'roundBonusProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Borrador de bonus por combinación de dados de la ronda (playerId → puntos).
+
+  RoundBonusProvider call(int gameId, int round) =>
+      RoundBonusProvider._(argument: (gameId, round), from: this);
+
+  @override
+  String toString() => r'roundBonusProvider';
+}
+
+/// Borrador de bonus por combinación de dados de la ronda (playerId → puntos).
+
+abstract class _$RoundBonus extends $Notifier<Map<int, int>> {
+  late final _$args = ref.$arg as (int, int);
+  int get gameId => _$args.$1;
+  int get round => _$args.$2;
+
+  Map<int, int> build(int gameId, int round);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Map<int, int>, Map<int, int>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Map<int, int>, Map<int, int>>,
+              Map<int, int>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args.$1, _$args.$2));
+  }
+}
