@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/rules/game_rules.dart';
 import '../providers/game_providers.dart';
+import '../widgets/bonus_selector.dart';
 import '../widgets/count_selector.dart';
 import '../widgets/scoreboard_table.dart';
 import 'game_summary_screen.dart';
@@ -34,14 +36,35 @@ class GameScreen extends ConsumerWidget {
           enteringResults,
         );
         final draft = ref.watch(draftProvider);
+        final bonusProvider = roundBonusProvider(gameId, round);
+        final bonuses = enteringResults
+            ? ref.watch(bonusProvider)
+            : const <int, int>{};
         final complete = game.players.every((p) => draft.containsKey(p.id));
+
+        // Bonus solo para quien apostó más de 0 y cumplió.
+        bool eligible(int playerId) {
+          final result = draft[playerId];
+          final bet = game.entry(playerId, round)?.bet;
+          return result != null &&
+              bet != null &&
+              GameRules.canGetBonus(bet: bet, result: result);
+        }
 
         Future<void> submit() async {
           final repo = ref.read(gameRepositoryProvider);
           final messenger = ScaffoldMessenger.of(context);
           if (enteringResults) {
             // El stream refresca: siguiente ronda o resumen si terminó.
-            await repo.saveResults(gameId, round, draft);
+            await repo.saveResults(
+              gameId,
+              round,
+              draft,
+              bonuses: {
+                for (final e in bonuses.entries)
+                  if (eligible(e.key)) e.key: e.value,
+              },
+            );
           } else {
             await repo.saveBets(gameId, round, draft);
             messenger
@@ -85,8 +108,27 @@ class GameScreen extends ConsumerWidget {
                   hint: enteringResults
                       ? 'Apostó ${game.entry(p.id, round)!.bet}'
                       : 'Total: ${game.totalFor(p.id)}',
-                  onChanged: (v) =>
-                      ref.read(draftProvider.notifier).set(p.id, v),
+                  onChanged: (v) {
+                    ref.read(draftProvider.notifier).set(p.id, v);
+                    final bet = game.entry(p.id, round)?.bet;
+                    if (enteringResults &&
+                        (bet == null ||
+                            !GameRules.canGetBonus(bet: bet, result: v))) {
+                      ref.read(bonusProvider.notifier).clear(p.id);
+                    }
+                  },
+                  extra: enteringResults
+                      ? BonusSelector(
+                          // Reinicia el campo al cambiar la elegibilidad.
+                          key: ValueKey(
+                            'bonus-$round-${p.id}-${eligible(p.id)}',
+                          ),
+                          enabled: eligible(p.id),
+                          value: eligible(p.id) ? bonuses[p.id] ?? 0 : 0,
+                          onChanged: (v) =>
+                              ref.read(bonusProvider.notifier).set(p.id, v),
+                        )
+                      : null,
                 ),
               const SizedBox(height: 8),
               FilledButton(

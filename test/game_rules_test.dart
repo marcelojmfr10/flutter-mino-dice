@@ -25,4 +25,17 @@ void main() {
     expect(GameRules.isValidCount(4, 5), isFalse);
     expect(GameRules.isValidCount(4, -1), isFalse);
   });
+
+  test('isValidBonus', () {
+    expect(GameRules.isValidBonus(0), isTrue);
+    expect(GameRules.isValidBonus(15), isTrue);
+    expect(GameRules.isValidBonus(35), isTrue);
+    expect(GameRules.isValidBonus(-5), isFalse);
+  });
+
+  test('canGetBonus', () {
+    expect(GameRules.canGetBonus(bet: 2, result: 2), isTrue);
+    expect(GameRules.canGetBonus(bet: 0, result: 0), isFalse);
+    expect(GameRules.canGetBonus(bet: 1, result: 0), isFalse);
+  });
 }

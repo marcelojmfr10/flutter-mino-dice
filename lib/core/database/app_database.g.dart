@@ -783,6 +783,16 @@ class $RoundEntriesTable extends RoundEntries
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _bonusMeta = const VerificationMeta('bonus');
+  @override
+  late final GeneratedColumn<int> bonus = GeneratedColumn<int>(
+    'bonus',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -792,6 +802,7 @@ class $RoundEntriesTable extends RoundEntries
     bet,
     result,
     score,
+    bonus,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -852,6 +863,12 @@ class $RoundEntriesTable extends RoundEntries
         score.isAcceptableOrUnknown(data['score']!, _scoreMeta),
       );
     }
+    if (data.containsKey('bonus')) {
+      context.handle(
+        _bonusMeta,
+        bonus.isAcceptableOrUnknown(data['bonus']!, _bonusMeta),
+      );
+    }
     return context;
   }
 
@@ -893,6 +910,10 @@ class $RoundEntriesTable extends RoundEntries
         DriftSqlType.int,
         data['${effectivePrefix}score'],
       ),
+      bonus: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bonus'],
+      )!,
     );
   }
 
@@ -910,6 +931,7 @@ class RoundEntryRow extends DataClass implements Insertable<RoundEntryRow> {
   final int bet;
   final int? result;
   final int? score;
+  final int bonus;
   const RoundEntryRow({
     required this.id,
     required this.gameId,
@@ -918,6 +940,7 @@ class RoundEntryRow extends DataClass implements Insertable<RoundEntryRow> {
     required this.bet,
     this.result,
     this.score,
+    required this.bonus,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -933,6 +956,7 @@ class RoundEntryRow extends DataClass implements Insertable<RoundEntryRow> {
     if (!nullToAbsent || score != null) {
       map['score'] = Variable<int>(score);
     }
+    map['bonus'] = Variable<int>(bonus);
     return map;
   }
 
@@ -949,6 +973,7 @@ class RoundEntryRow extends DataClass implements Insertable<RoundEntryRow> {
       score: score == null && nullToAbsent
           ? const Value.absent()
           : Value(score),
+      bonus: Value(bonus),
     );
   }
 
@@ -965,6 +990,7 @@ class RoundEntryRow extends DataClass implements Insertable<RoundEntryRow> {
       bet: serializer.fromJson<int>(json['bet']),
       result: serializer.fromJson<int?>(json['result']),
       score: serializer.fromJson<int?>(json['score']),
+      bonus: serializer.fromJson<int>(json['bonus']),
     );
   }
   @override
@@ -978,6 +1004,7 @@ class RoundEntryRow extends DataClass implements Insertable<RoundEntryRow> {
       'bet': serializer.toJson<int>(bet),
       'result': serializer.toJson<int?>(result),
       'score': serializer.toJson<int?>(score),
+      'bonus': serializer.toJson<int>(bonus),
     };
   }
 
@@ -989,6 +1016,7 @@ class RoundEntryRow extends DataClass implements Insertable<RoundEntryRow> {
     int? bet,
     Value<int?> result = const Value.absent(),
     Value<int?> score = const Value.absent(),
+    int? bonus,
   }) => RoundEntryRow(
     id: id ?? this.id,
     gameId: gameId ?? this.gameId,
@@ -997,6 +1025,7 @@ class RoundEntryRow extends DataClass implements Insertable<RoundEntryRow> {
     bet: bet ?? this.bet,
     result: result.present ? result.value : this.result,
     score: score.present ? score.value : this.score,
+    bonus: bonus ?? this.bonus,
   );
   RoundEntryRow copyWithCompanion(RoundEntriesCompanion data) {
     return RoundEntryRow(
@@ -1007,6 +1036,7 @@ class RoundEntryRow extends DataClass implements Insertable<RoundEntryRow> {
       bet: data.bet.present ? data.bet.value : this.bet,
       result: data.result.present ? data.result.value : this.result,
       score: data.score.present ? data.score.value : this.score,
+      bonus: data.bonus.present ? data.bonus.value : this.bonus,
     );
   }
 
@@ -1019,14 +1049,15 @@ class RoundEntryRow extends DataClass implements Insertable<RoundEntryRow> {
           ..write('round: $round, ')
           ..write('bet: $bet, ')
           ..write('result: $result, ')
-          ..write('score: $score')
+          ..write('score: $score, ')
+          ..write('bonus: $bonus')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, gameId, playerId, round, bet, result, score);
+      Object.hash(id, gameId, playerId, round, bet, result, score, bonus);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1037,7 +1068,8 @@ class RoundEntryRow extends DataClass implements Insertable<RoundEntryRow> {
           other.round == this.round &&
           other.bet == this.bet &&
           other.result == this.result &&
-          other.score == this.score);
+          other.score == this.score &&
+          other.bonus == this.bonus);
 }
 
 class RoundEntriesCompanion extends UpdateCompanion<RoundEntryRow> {
@@ -1048,6 +1080,7 @@ class RoundEntriesCompanion extends UpdateCompanion<RoundEntryRow> {
   final Value<int> bet;
   final Value<int?> result;
   final Value<int?> score;
+  final Value<int> bonus;
   const RoundEntriesCompanion({
     this.id = const Value.absent(),
     this.gameId = const Value.absent(),
@@ -1056,6 +1089,7 @@ class RoundEntriesCompanion extends UpdateCompanion<RoundEntryRow> {
     this.bet = const Value.absent(),
     this.result = const Value.absent(),
     this.score = const Value.absent(),
+    this.bonus = const Value.absent(),
   });
   RoundEntriesCompanion.insert({
     this.id = const Value.absent(),
@@ -1065,6 +1099,7 @@ class RoundEntriesCompanion extends UpdateCompanion<RoundEntryRow> {
     required int bet,
     this.result = const Value.absent(),
     this.score = const Value.absent(),
+    this.bonus = const Value.absent(),
   }) : gameId = Value(gameId),
        playerId = Value(playerId),
        round = Value(round),
@@ -1077,6 +1112,7 @@ class RoundEntriesCompanion extends UpdateCompanion<RoundEntryRow> {
     Expression<int>? bet,
     Expression<int>? result,
     Expression<int>? score,
+    Expression<int>? bonus,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1086,6 +1122,7 @@ class RoundEntriesCompanion extends UpdateCompanion<RoundEntryRow> {
       if (bet != null) 'bet': bet,
       if (result != null) 'result': result,
       if (score != null) 'score': score,
+      if (bonus != null) 'bonus': bonus,
     });
   }
 
@@ -1097,6 +1134,7 @@ class RoundEntriesCompanion extends UpdateCompanion<RoundEntryRow> {
     Value<int>? bet,
     Value<int?>? result,
     Value<int?>? score,
+    Value<int>? bonus,
   }) {
     return RoundEntriesCompanion(
       id: id ?? this.id,
@@ -1106,6 +1144,7 @@ class RoundEntriesCompanion extends UpdateCompanion<RoundEntryRow> {
       bet: bet ?? this.bet,
       result: result ?? this.result,
       score: score ?? this.score,
+      bonus: bonus ?? this.bonus,
     );
   }
 
@@ -1133,6 +1172,9 @@ class RoundEntriesCompanion extends UpdateCompanion<RoundEntryRow> {
     if (score.present) {
       map['score'] = Variable<int>(score.value);
     }
+    if (bonus.present) {
+      map['bonus'] = Variable<int>(bonus.value);
+    }
     return map;
   }
 
@@ -1145,7 +1187,8 @@ class RoundEntriesCompanion extends UpdateCompanion<RoundEntryRow> {
           ..write('round: $round, ')
           ..write('bet: $bet, ')
           ..write('result: $result, ')
-          ..write('score: $score')
+          ..write('score: $score, ')
+          ..write('bonus: $bonus')
           ..write(')'))
         .toString();
   }
@@ -1990,6 +2033,7 @@ typedef $$RoundEntriesTableCreateCompanionBuilder =
       required int bet,
       Value<int?> result,
       Value<int?> score,
+      Value<int> bonus,
     });
 typedef $$RoundEntriesTableUpdateCompanionBuilder =
     RoundEntriesCompanion Function({
@@ -2000,6 +2044,7 @@ typedef $$RoundEntriesTableUpdateCompanionBuilder =
       Value<int> bet,
       Value<int?> result,
       Value<int?> score,
+      Value<int> bonus,
     });
 
 final class $$RoundEntriesTableReferences
@@ -2072,6 +2117,11 @@ class $$RoundEntriesTableFilterComposer
 
   ColumnFilters<int> get score => $composableBuilder(
     column: $table.score,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bonus => $composableBuilder(
+    column: $table.bonus,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2156,6 +2206,11 @@ class $$RoundEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get bonus => $composableBuilder(
+    column: $table.bonus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$GamesTableOrderingComposer get gameId {
     final $$GamesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -2226,6 +2281,9 @@ class $$RoundEntriesTableAnnotationComposer
 
   GeneratedColumn<int> get score =>
       $composableBuilder(column: $table.score, builder: (column) => column);
+
+  GeneratedColumn<int> get bonus =>
+      $composableBuilder(column: $table.bonus, builder: (column) => column);
 
   $$GamesTableAnnotationComposer get gameId {
     final $$GamesTableAnnotationComposer composer = $composerBuilder(
@@ -2309,6 +2367,7 @@ class $$RoundEntriesTableTableManager
                 Value<int> bet = const Value.absent(),
                 Value<int?> result = const Value.absent(),
                 Value<int?> score = const Value.absent(),
+                Value<int> bonus = const Value.absent(),
               }) => RoundEntriesCompanion(
                 id: id,
                 gameId: gameId,
@@ -2317,6 +2376,7 @@ class $$RoundEntriesTableTableManager
                 bet: bet,
                 result: result,
                 score: score,
+                bonus: bonus,
               ),
           createCompanionCallback:
               ({
@@ -2327,6 +2387,7 @@ class $$RoundEntriesTableTableManager
                 required int bet,
                 Value<int?> result = const Value.absent(),
                 Value<int?> score = const Value.absent(),
+                Value<int> bonus = const Value.absent(),
               }) => RoundEntriesCompanion.insert(
                 id: id,
                 gameId: gameId,
@@ -2335,6 +2396,7 @@ class $$RoundEntriesTableTableManager
                 bet: bet,
                 result: result,
                 score: score,
+                bonus: bonus,
               ),
           withReferenceMapper: (p0) => p0
               .map(

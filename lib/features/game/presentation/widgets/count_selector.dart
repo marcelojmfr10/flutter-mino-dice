@@ -9,6 +9,7 @@ class CountSelector extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.hint,
+    this.extra,
   });
 
   final String playerName;
@@ -16,6 +17,9 @@ class CountSelector extends StatelessWidget {
   final int? value;
   final ValueChanged<int> onChanged;
   final String? hint;
+
+  /// Contenido adicional bajo el selector (p. ej. bonus).
+  final Widget? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +49,7 @@ class CountSelector extends StatelessWidget {
                   ),
               ],
             ),
+            if (extra != null) ...[const SizedBox(height: 8), extra!],
           ],
         ),
       ),

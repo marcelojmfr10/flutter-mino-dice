@@ -41,10 +41,12 @@ class GameLocalDatasource {
     final gameQ = _db.select(_db.games)..where((g) => g.id.equals(id));
     // Reemite al cambiar games, players o entries (guardar apuestas solo
     // escribe en roundEntries).
-    final trigger = _db.customSelect(
-      'SELECT 1',
-      readsFrom: {_db.games, _db.playersTable, _db.roundEntries},
-    ).watch();
+    final trigger = _db
+        .customSelect(
+          'SELECT 1',
+          readsFrom: {_db.games, _db.playersTable, _db.roundEntries},
+        )
+        .watch();
     return trigger.asyncMap((_) async {
       final game = await gameQ.getSingleOrNull();
       if (game == null) return null;
@@ -56,10 +58,12 @@ class GameLocalDatasource {
   Stream<List<GameBundle>> watchGames() {
     final gamesQ = _db.select(_db.games)
       ..orderBy([(g) => OrderingTerm.desc(g.createdAt)]);
-    final trigger = _db.customSelect(
-      'SELECT 1',
-      readsFrom: {_db.games, _db.playersTable, _db.roundEntries},
-    ).watch();
+    final trigger = _db
+        .customSelect(
+          'SELECT 1',
+          readsFrom: {_db.games, _db.playersTable, _db.roundEntries},
+        )
+        .watch();
     return trigger.asyncMap((_) async {
       final games = await gamesQ.get();
       return [for (final g in games) await _bundle(g)];
@@ -95,6 +99,7 @@ class GameLocalDatasource {
                   bet: Value(e.value),
                   result: const Value(null),
                   score: const Value(null),
+                  bonus: const Value(0),
                 ),
                 target: [
                   _db.roundEntries.gameId,
@@ -107,11 +112,11 @@ class GameLocalDatasource {
     });
   }
 
-  /// [scored]: playerId → (result, score). Avanza ronda o finaliza.
+  /// [scored]: playerId → (result, score, bonus). Avanza ronda o finaliza.
   Future<void> saveScores(
     int gameId,
     int round,
-    Map<int, ({int result, int score})> scored,
+    Map<int, ({int result, int score, int bonus})> scored,
   ) {
     return _db.transaction(() async {
       for (final e in scored.entries) {
@@ -125,6 +130,7 @@ class GameLocalDatasource {
               RoundEntriesCompanion(
                 result: Value(e.value.result),
                 score: Value(e.value.score),
+                bonus: Value(e.value.bonus),
               ),
             );
       }

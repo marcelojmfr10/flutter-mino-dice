@@ -14,12 +14,16 @@ class RoundEntry {
     required this.bet,
     this.result,
     this.score,
+    this.bonus = 0,
   });
   final int playerId;
   final int round;
   final int bet;
   final int? result;
   final int? score;
+
+  /// Puntos extra por combinación de dados, incluidos en [score].
+  final int bonus;
 
   bool get isScored => score != null;
 }

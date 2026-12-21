@@ -23,6 +23,14 @@ El objetivo es crear una app de flutter que sirva para llevar el control de las 
    - si la apuesta fue mayor o igual a 1 y no cumplió serán -10 por la diferencia tanto positiva como negativa
      - Ejemplo (ronda 8): apuesta 4 y al finalizar el turno fue 5, -10x(diferencia absoluta en mi apuesta y lo que hice)1 = -10 puntos
 
+4. Bonus por combinación de dados
+   - al ingresar los resultados de la ronda se puede sumar un bonus extra por una combinación de dados
+   - solo aplica si el jugador apostó más de 0 y cumplió su apuesta
+   - la cantidad del bonus es libre y se suma al puntaje de la ronda
+     - Ejemplo (ronda 3): apuesta 2, hizo 2 y bonus de 35, puntaje: 40 + 35 = 75 puntos
+     - Ejemplo (ronda 3): apuesta 0 y hizo 0, no recibe bonus
+     - Ejemplo (ronda 3): apuesta 3 y hizo 2, no recibe bonus
+
 ## funcionamiento app
 
 La aplicación que necesito que construyas tendra las siguientes funcionalidades

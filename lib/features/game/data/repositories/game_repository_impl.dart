@@ -25,6 +25,7 @@ class GameRepositoryImpl implements GameRepository {
           bet: e.bet,
           result: e.result,
           score: e.score,
+          bonus: e.bonus,
         ),
     ],
   );
@@ -55,19 +56,30 @@ class GameRepositoryImpl implements GameRepository {
   Future<void> saveResults(
     int gameId,
     int round,
-    Map<int, int> results,
-  ) async {
+    Map<int, int> results, {
+    Map<int, int> bonuses = const {},
+  }) async {
     // Las apuestas se leen del stream actual del juego.
     final game = await watchGame(gameId).firstWhere((g) => g != null);
-    final scored = <int, ({int result, int score})>{};
+    final scored = <int, ({int result, int score, int bonus})>{};
     for (final e in results.entries) {
       final bet = game!.entry(e.key, round)?.bet;
       if (bet == null || !GameRules.isValidCount(round, e.value)) {
         throw ArgumentError('Resultado inválido para jugador ${e.key}');
       }
+      final bonus = bonuses[e.key] ?? 0;
+      if (!GameRules.isValidBonus(bonus)) {
+        throw ArgumentError('Bonus inválido para jugador ${e.key}: $bonus');
+      }
+      if (bonus > 0 && !GameRules.canGetBonus(bet: bet, result: e.value)) {
+        throw ArgumentError(
+          'Bonus solo aplica si apostó más de 0 y cumplió (jugador ${e.key})',
+        );
+      }
       scored[e.key] = (
         result: e.value,
-        score: GameRules.score(round: round, bet: bet, result: e.value),
+        score: GameRules.score(round: round, bet: bet, result: e.value) + bonus,
+        bonus: bonus,
       );
     }
     await _ds.saveScores(gameId, round, scored);
